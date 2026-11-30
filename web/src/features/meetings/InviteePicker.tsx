@@ -1,8 +1,8 @@
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { DirectoryPerson } from '@shared/model';
-import { endpoints } from '@app/endpoints';
-import { ErrorLine } from '@app/components/Fields';
+import { endpoints } from '@app/shared/api/endpoints';
+import { ErrorLine } from '@app/shared/ui/Fields';
 
 export function InviteePicker({
   value,

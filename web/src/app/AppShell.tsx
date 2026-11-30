@@ -1,15 +1,15 @@
 import { Badge, Box, ButtonBase, IconButton, Link } from '@mui/material';
 import { Bell } from 'lucide-react';
 import { Workspace } from '@shared/model';
-import { rowSx, buttonSx } from '@app/layout';
-import { ErrorLine } from '@app/components/Fields';
-import { Calendar } from '@app/pages/Calendar';
-import { Home } from '@app/pages/Home';
-import { Requests } from '@app/pages/Requests';
-import { Stations } from '@app/pages/Stations';
-import { Users } from '@app/pages/Users';
-import { Brand } from '@app/components/Fields';
-import { pages, Page } from './useHashRoute';
+import { rowSx, buttonSx } from '@app/shared/ui/layout';
+import { ErrorLine } from '@app/shared/ui/Fields';
+import { Calendar } from '@app/features/meetings/Calendar';
+import { Home } from '@app/features/home/Home';
+import { Requests } from '@app/features/meetings/Requests';
+import { Stations } from '@app/features/stations/Stations';
+import { Users } from '@app/features/users/Users';
+import { Brand } from '@app/shared/ui/Fields';
+import { pages, Page } from './hooks/useHashRoute';
 
 const shellWidth = { width: { xs: '94%', sm: 'min(92%,1440px)' }, mx: 'auto' } as const;
 

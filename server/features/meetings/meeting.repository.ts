@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { DateTime } from 'luxon';
 import { Meeting, Person } from '../../../shared/model';
 import { pool, transaction } from '../../db/connection';
-import { withRequestExpiry } from '../../meetings/requests';
-import { meetingSelect } from '../../meetings/schedule';
-import { visibleConflicts } from '../../meetings/visibility';
+import { withRequestExpiry } from './domain/requests';
+import { meetingSelect } from './domain/schedule';
+import { visibleConflicts } from './domain/visibility';
 import { concealPrivateMeeting } from '../../common/visibility/privacy';
 import { zone } from '../../../shared/time';
 

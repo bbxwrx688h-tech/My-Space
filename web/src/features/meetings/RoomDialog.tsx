@@ -1,11 +1,12 @@
 import { Box, Button, InputBase } from '@mui/material';
 import { useState } from 'react';
 import type { Site } from '@shared/model';
-import { ErrorLine, Field, Modal, useAction } from '@app/components/Fields';
-import { SiteSelect } from '@app/components/StationFields';
-import { endpoints } from '@app/endpoints';
-import { buttonSx, stackSx, textInputSx } from '@app/layout';
-import { defaultSite } from '@app/options';
+import { ErrorLine, Field, Modal } from '@app/shared/ui/Fields';
+import { useAction } from '@app/shared/hooks/useAction';
+import { SiteSelect } from '@app/features/stations/StationFields';
+import { endpoints } from '@app/shared/api/endpoints';
+import { buttonSx, stackSx, textInputSx } from '@app/shared/ui/layout';
+import { defaultSite } from '@app/shared/options';
 
 /** Creates a room from the calendar; the server also enforces admin access. */
 export function RoomDialog({

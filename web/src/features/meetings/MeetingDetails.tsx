@@ -1,8 +1,8 @@
 import { Box, Button, NativeSelect, Typography } from '@mui/material';
 import { Attendee, Meeting, Room } from '@shared/model';
-import { clock, endClock, fullDate } from '@app/dates';
-import { stackSx, rowSx, buttonSx, selectSx } from '@app/layout';
-import { Field } from '@app/components/Fields';
+import { clock, endClock, fullDate } from '@app/shared/dates';
+import { stackSx, rowSx, buttonSx, selectSx } from '@app/shared/ui/layout';
+import { Field } from '@app/shared/ui/Fields';
 
 export interface MeetingDetailsProps {
   meeting: Meeting;

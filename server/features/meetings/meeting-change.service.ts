@@ -14,16 +14,16 @@ import { messages } from '../../common/notifications/messages';
 import { transaction } from '../../db/connection';
 import { zone } from '../../../shared/time';
 import { parse } from '../../common/validation/parse';
-import { interval, meetingSelect } from '../../meetings/schedule';
-import { requireReview } from '../../meetings/review';
-import { visibleConflicts } from '../../meetings/visibility';
-import { invalidateMeetingRequests, notifyInvitees } from '../../meetings/changes';
+import { interval, meetingSelect } from './domain/schedule';
+import { requireReview } from './domain/review';
+import { visibleConflicts } from './domain/visibility';
+import { invalidateMeetingRequests, notifyInvitees } from './domain/changes';
 import {
   assertNoHolds,
   insertMeetings,
   makeBookingRequest,
   withRequestExpiry,
-} from '../../meetings/requests';
+} from './domain/requests';
 
 /** Applies meeting creation, edits and cancellations inside a single transaction. */
 @Injectable()

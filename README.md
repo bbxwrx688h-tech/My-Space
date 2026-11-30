@@ -26,7 +26,7 @@ Home lists the signed-in employee’s upcoming organized and accepted meetings, 
 
 ### Interface
 
-The reference in [docs/design/home.png](docs/design/home.png) sets the home layout: a navigation bar, two booking panels and three personal activity lists. The current navy, steel blue, slate and mist palette is defined in `web/src/colors.ts`. Use MUI React components and the `sx` prop for UI styling. Keep page-specific styles with the component and reuse common spacing, surfaces, and control styles from `web/src/layout.ts`. The MUI theme in `web/src/main.tsx` supplies typography, colors, RTL support, and document defaults. The interface shows actual bookings and meaningful empty states.
+The reference in [docs/design/home.png](docs/design/home.png) sets the home layout: a navigation bar, two booking panels and three personal activity lists. The current navy, steel blue, slate and mist palette is defined in `web/src/shared/ui/colors.ts`. Use MUI React components and the `sx` prop for UI styling. Keep page-specific styles with the component and reuse common spacing, surfaces, and control styles from `web/src/shared/ui/layout.ts`. The MUI theme in `web/src/main.tsx` supplies typography, colors, RTL support, and document defaults. The interface shows actual bookings and meaningful empty states.
 
 ## Run locally
 
@@ -59,26 +59,24 @@ Deploy `dist/`, `server/db/*.sql`, the package manifest and lockfile. Install ru
 
 ## Project map
 
-The code is organized feature-first. Each server feature owns its HTTP controller, module, orchestration services and SQL repositories, while reusable domain workflows stay in their own directories. Each UI feature owns its pages, hooks and view components. Cross-cutting concerns live in `server/common/` and the shared helpers at the root of `web/src/`, and contracts shared by both sides live in `shared/`.
+The code is organized by feature. Server modules group their controllers, services, repositories and domain workflows in `server/features/`. Frontend pages and their feature-specific components and hooks live together in `web/src/features/`. Keep feature-specific hooks in their feature’s `hooks/` directory, app-level hooks in `web/src/app/hooks/`, and reusable hooks in `web/src/shared/hooks/`. Keep application-wide UI and API utilities in `web/src/shared/`, infrastructure in `server/common/` and `server/db/`, and contracts used by both applications in `shared/`.
 
-| Path                                                   | Responsibility                                                                                                                                      |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared/model.ts`                                      | Plain types used by the API and React UI.                                                                                                           |
-| `shared/contracts/`                                    | Zod schemas for request validation, with inferred input types.                                                                                      |
-| `shared/time.ts`                                       | Jerusalem business-date and slot helpers used on both sides.                                                                                        |
-| `server/app.module.ts`                                 | Root Nest module that registers every feature module.                                                                                               |
-| `server/main.ts`                                       | Bootstrap, global HTTP hooks, migrations and static-file serving.                                                                                   |
-| `server/common/`                                       | Cross-cutting validation, notice copy, privacy helpers and the global module.                                                                       |
-| `server/features/`                                     | Feature modules: `auth`, `workspace`, `stations` and `meetings`. Controllers stay thin; services hold orchestration and repositories own SQL reads. |
-| `server/db/`                                           | Versioned SQL, connection pool, transaction handling and migrations.                                                                                |
-| `server/auth/`, `server/meetings/`, `server/stations/` | Domain services: sessions and identity, schedule locking/approvals/release-swap, and station creation.                                              |
-| `web/src/app/`                                         | Application shell, hash routing and workspace polling hooks.                                                                                        |
-| `web/src/features/`                                    | UI features, including meeting calendar, dialog views and hooks.                                                                                    |
-| `web/src/pages/`                                       | Sign-in, onboarding, home, stations, requests and admin pages.                                                                                      |
-| `web/src/components/`                                  | Reusable form controls, date picker, account menu and station dialogs.                                                                              |
-| `web/src/api.ts`, `endpoints.ts`                       | Generic fetch transport and typed endpoint functions grouped by feature.                                                                            |
-| `web/src/dates.ts`, `layout.ts`, `colors.ts`           | Shared date helpers, style tokens and palette.                                                                                                      |
-| `tests/`                                               | PostgreSQL-backed API tests and multi-account browser journeys.                                                                                     |
+| Path                                     | Responsibility                                                              |
+| ---------------------------------------- | --------------------------------------------------------------------------- |
+| `shared/`                                | Shared models, request contracts and Jerusalem time helpers.                |
+| `server/main.ts`, `server/app.module.ts` | Server bootstrap and root Nest module.                                      |
+| `server/features/auth/`                  | Authentication endpoints and identity, password and session logic.          |
+| `server/features/meetings/`              | Meeting endpoints, services, repositories and domain workflows.             |
+| `server/features/stations/`              | Station endpoints, services and domain logic.                               |
+| `server/features/workspace/`             | Workspace and employee administration endpoints, services and repositories. |
+| `server/common/`                         | Cross-cutting validation, notifications, privacy and calendar mail.         |
+| `server/db/`                             | Database connection, transactions and versioned migrations.                 |
+| `web/src/app/`                           | Application shell, routing and shared workspace state.                      |
+| `web/src/features/`                      | Auth, home, meetings, stations and user-management UI.                      |
+| `web/src/shared/api/`                    | HTTP transport, typed endpoints and error handling.                         |
+| `web/src/shared/ui/`                     | Reusable UI controls, layout styles and colors.                             |
+| `web/src/shared/`                        | Shared frontend date and option helpers.                                    |
+| `tests/`                                 | PostgreSQL-backed API tests and multi-account browser journeys.             |
 
 Admins add rooms from the user-management page. Room records are also created by versioned migrations when needed. All code that changes a meeting or a pending request must take the transaction-scoped schedule advisory lock used by `lockSchedule`, including future imports. Hierarchy changes take the same schedule lock before the hierarchy lock so approvals cannot race role or supervisor updates.
 
@@ -100,6 +98,8 @@ npm run test:e2e
 ```
 
 `npm run check` runs typechecking, ESLint, the Prettier check, the production build and the API suite. Path aliases are available as `@server/*`, `@app/*` and `@shared/*`.
+
+For a local capacity baseline, run `npm run test:load` with `TEST_DATABASE_URL` set to a dedicated test database. The script creates and drops its own schema, seeds synthetic data, and runs 30-second phases at 30, 100, and 200 active users against a local HTTP server. Each user polls the workspace every 15 seconds while booking bursts run; a separate 30-user race checks that exactly one booking succeeds. It prints latency percentiles, response counts, and application connection-pool peaks. Results describe the test environment, not production capacity. Run it only against a dedicated test database: the generated workload consumes database resources even though its schema is isolated.
 
 The API suite calls the actual Nest/Fastify routes against a fresh PostgreSQL schema. It covers authorization, AD FS claim mapping, session revocation, onboarding, competing bookings, partial withdrawal, edit collisions, approval holds, privacy, recurring series, release and swap requests, notifications and calendar boundaries. The browser suite drives sign-in, role changes, publishing, date selection, calendar requests, boss approvals, invitations and the personal activity lists. It also checks a narrow viewport. Each suite removes its own generated schema after execution. The browser test server uses loopback port 3191. Screenshots on failure are written to the ignored test-results directory.
 

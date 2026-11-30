@@ -12,10 +12,10 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { adminLoginBody, adfsLoginBody, devLoginBody } from '../../../shared/contracts/auth';
 import { pool } from '../../db/connection';
 import { parse } from '../../common/validation/parse';
-import { adfsIdentityFromToken } from '../../auth/adfs';
-import { resolveIdentity } from '../../auth/identity';
-import { matchesPassword } from '../../auth/password';
-import { devEnabled, signIn, signOut } from '../../auth/session';
+import { adfsIdentityFromToken } from './domain/adfs';
+import { resolveIdentity } from './domain/identity';
+import { matchesPassword } from './domain/password';
+import { devEnabled, signIn, signOut } from './domain/session';
 
 const devPeople = [
   { name: 'נועה', surname: 'לוי', UPN: 'noa@example.test' },

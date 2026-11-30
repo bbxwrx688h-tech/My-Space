@@ -17,7 +17,7 @@ import {
   requestDecisionBody,
   seriesCancelBody,
 } from '../../../shared/contracts/meeting';
-import { Employee, SessionGuard } from '../../auth/session';
+import { Employee, SessionGuard } from '../auth/domain/session';
 import { errors } from '../../common/errors';
 import { parse } from '../../common/validation/parse';
 import { MeetingActionService } from './meeting-action.service';

@@ -20,7 +20,8 @@
     "preview:calendar-mail": "npm run compile:server && node --env-file-if-exists=.env dist/server/common/calendar-mail/preview.js",
     "test:e2e": "playwright test",
     "format": "prettier --write server web shared tests playwright.config.ts eslint.config.mjs",
-    "format:check": "prettier --check server web shared tests playwright.config.ts eslint.config.mjs"
+    "format:check": "prettier --check server web shared tests playwright.config.ts eslint.config.mjs",
+    "test:load": "npm run compile:server && node tests/performance/workspace-load.cjs"
   },
   "dependencies": {
     "@emotion/cache": "^11.0.0",

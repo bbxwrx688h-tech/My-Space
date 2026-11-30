@@ -1,7 +1,7 @@
 import { Box, Button, Typography } from '@mui/material';
 import { Review } from '@shared/model';
-import { clock, endClock, fullDate } from '@app/dates';
-import { stackSx, rowSx, insetSx, buttonSx } from '@app/layout';
+import { clock, endClock, fullDate } from '@app/shared/dates';
+import { stackSx, rowSx, insetSx, buttonSx } from '@app/shared/ui/layout';
 
 export interface MeetingReviewProps {
   review: Review;

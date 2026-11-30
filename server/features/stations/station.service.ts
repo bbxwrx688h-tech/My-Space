@@ -14,7 +14,7 @@ import { transaction } from '../../db/connection';
 import { stationFields } from '../../../shared/contracts/common';
 import { today } from '../../../shared/time';
 import { parse } from '../../common/validation/parse';
-import { addStation } from '../../stations/station';
+import { addStation } from './domain/station';
 
 /** Station registration, offer publishing and day booking workflows. */
 @Injectable()

@@ -120,7 +120,7 @@ test('login, isolated AD FS adapter, manual roles, and onboarding with or withou
   for (const p of [uri, tamar, admin]) await request(p, 'POST', 'onboarding', { site: 'MBT' });
   assert.equal((await workspace(uri)).stations.length, 0);
   assert.equal((await workspace(noa)).stations.length, 1);
-  const { resolveIdentity } = require('../dist/server/auth/identity');
+  const { resolveIdentity } = require('../dist/server/features/auth/domain/identity');
   const identity = await resolveIdentity('adfs', {
     UPN: 'FIRST@example.test',
     name: 'יעל',
@@ -265,7 +265,7 @@ test('boss confirmation is bound to the exact request and current meeting versio
 });
 
 test('Jerusalem month boundary, midnight and DST repeated hour', () => {
-  const { interval } = require('../dist/server/meetings/schedule');
+  const { interval } = require('../dist/server/features/meetings/domain/schedule');
   const asOf = DateTime.fromISO('2027-01-31T10:00', { zone });
   const input = { ...create('23:45', '24:00'), date: '2027-02-14' };
   const [start, end] = interval(input, 'manager', asOf);

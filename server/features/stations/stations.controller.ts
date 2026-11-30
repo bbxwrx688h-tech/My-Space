@@ -1,6 +1,6 @@
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { Person } from '../../../shared/model';
-import { Employee, SessionGuard } from '../../auth/session';
+import { Employee, SessionGuard } from '../auth/domain/session';
 import { StationService } from './station.service';
 
 @Controller('stations')

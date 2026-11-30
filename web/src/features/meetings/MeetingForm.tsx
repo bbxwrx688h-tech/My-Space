@@ -8,8 +8,8 @@ import {
   Typography,
 } from '@mui/material';
 import { DirectoryPerson, Meeting, Workspace } from '@shared/model';
-import { stackSx, pairSx, buttonSx, textInputSx, selectSx } from '@app/layout';
-import { DateField, ErrorLine, Field } from '@app/components/Fields';
+import { stackSx, pairSx, buttonSx, textInputSx, selectSx } from '@app/shared/ui/layout';
+import { DateField, ErrorLine, Field } from '@app/shared/ui/Fields';
 import { InviteePicker } from './InviteePicker';
 import { TimeField } from './MeetingTimeField';
 

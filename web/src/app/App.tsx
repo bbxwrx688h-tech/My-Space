@@ -1,16 +1,17 @@
 import { Box, Button, Snackbar, Typography } from '@mui/material';
 import { useState } from 'react';
-import { endpoints } from '@app/endpoints';
-import { entrySx, buttonSx } from '@app/layout';
-import { Brand, ErrorLine, useAction } from '@app/components/Fields';
-import { Account } from '@app/components/Account';
-import { Login } from '@app/pages/Login';
-import { Onboarding } from '@app/pages/Onboarding';
+import { endpoints } from '@app/shared/api/endpoints';
+import { entrySx, buttonSx } from '@app/shared/ui/layout';
+import { Brand, ErrorLine } from '@app/shared/ui/Fields';
+import { useAction } from '@app/shared/hooks/useAction';
+import { Account } from '@app/features/auth/Account';
+import { Login } from '@app/features/auth/Login';
+import { Onboarding } from '@app/features/auth/Onboarding';
 import { AppShell } from './AppShell';
 import { NoticePanel } from './NoticePanel';
-import { useAdfsToken } from './useAdfsToken';
-import { useHashRoute } from './useHashRoute';
-import { useWorkspace } from './useWorkspace';
+import { useAdfsToken } from '../features/auth/hooks/useAdfsToken';
+import { useHashRoute } from './hooks/useHashRoute';
+import { useWorkspace } from './hooks/useWorkspace';
 
 export function App() {
   const [panel, setPanel] = useState<'account' | 'notices' | null>(null);

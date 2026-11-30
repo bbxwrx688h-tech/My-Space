@@ -1,6 +1,6 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { transaction } from '../../db/connection';
-import { withRequestExpiry } from '../../meetings/requests';
+import { withRequestExpiry } from './domain/requests';
 
 /** Releases expired holds even when nobody has opened the calendar recently. */
 @Injectable()

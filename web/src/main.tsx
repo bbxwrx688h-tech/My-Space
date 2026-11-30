@@ -6,7 +6,7 @@ import rtlPlugin from '@mui/stylis-plugin-rtl';
 import { prefixer } from 'stylis';
 import { heIL } from '@mui/material/locale';
 import { alpha, lighten } from '@mui/material/styles';
-import { colors } from './colors';
+import { colors } from './shared/ui/colors';
 import { App } from './app/App';
 import CssBaseline from '@mui/material/CssBaseline';
 

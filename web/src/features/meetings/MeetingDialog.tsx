@@ -1,5 +1,5 @@
-import { ErrorLine, Modal } from '@app/components/Fields';
-import { useMeetingDialog, UseMeetingDialogProps } from './useMeetingDialog';
+import { ErrorLine, Modal } from '@app/shared/ui/Fields';
+import { useMeetingDialog, UseMeetingDialogProps } from './hooks/useMeetingDialog';
 import { MeetingReview } from './MeetingReview';
 import { MeetingForm } from './MeetingForm';
 import { MeetingDetails } from './MeetingDetails';

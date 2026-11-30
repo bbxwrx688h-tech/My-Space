@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { pool, transaction } from './connection';
-import { hashPassword } from '../auth/password';
+import { hashPassword } from '../features/auth/domain/password';
 
 export async function migrate() {
   if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL');

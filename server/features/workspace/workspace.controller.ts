@@ -8,7 +8,7 @@ import {
   roomBody,
   supervisorBody,
 } from '../../../shared/contracts/workspace';
-import { Employee, SessionGuard } from '../../auth/session';
+import { Employee, SessionGuard } from '../auth/domain/session';
 import { parse } from '../../common/validation/parse';
 import { WorkspaceRepository } from './workspace.repository';
 import { WorkspaceService } from './workspace.service';

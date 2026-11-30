@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Person, Workspace } from '../../../shared/model';
 import { pool } from '../../db/connection';
-import { meetingSelect } from '../../meetings/schedule';
+import { meetingSelect } from '../meetings/domain/schedule';
 import { today } from '../../../shared/time';
 
 const stationSelect = `SELECT s.id,s.owner_id AS "ownerId",p.name || ' ' || p.surname AS owner,

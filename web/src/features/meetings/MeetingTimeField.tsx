@@ -1,6 +1,6 @@
 import { Box, NativeSelect, Typography } from '@mui/material';
-import { selectSx } from '@app/layout';
-import { slotMinuteOptions, slots } from '@app/dates';
+import { selectSx } from '@app/shared/ui/layout';
+import { slotMinuteOptions, slots } from '@app/shared/dates';
 
 export function TimeField({
   label,

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { Person } from '../../../shared/model';
 import { meetingQuery } from '../../../shared/contracts/meeting';
-import { Employee, SessionGuard } from '../../auth/session';
+import { Employee, SessionGuard } from '../auth/domain/session';
 import { parse } from '../../common/validation/parse';
 import { MeetingChangeService } from './meeting-change.service';
 import { MeetingRepository } from './meeting.repository';

@@ -17,9 +17,9 @@ import { errors } from '../../common/errors';
 import { NotificationService } from '../../common/notifications/notification.service';
 import { messages } from '../../common/notifications/messages';
 import { transaction } from '../../db/connection';
-import { invalidateMeetingRequests, notifyInvitees } from '../../meetings/changes';
-import { createExchange, decideExchange } from '../../meetings/exchanges';
-import { decideBooking, withRequestExpiry, withScheduleLock } from '../../meetings/requests';
+import { invalidateMeetingRequests, notifyInvitees } from './domain/changes';
+import { createExchange, decideExchange } from './domain/exchanges';
+import { decideBooking, withRequestExpiry, withScheduleLock } from './domain/requests';
 
 type RequestDecision = z.infer<typeof requestDecisionBody>;
 type RequestCancellation = z.infer<typeof requestCancelBody>;

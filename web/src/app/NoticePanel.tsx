@@ -1,9 +1,9 @@
 import { Box, Button, ButtonBase, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Notice } from '@shared/model';
-import { stackSx, insetSx, buttonSx } from '@app/layout';
-import { ErrorLine, Modal } from '@app/components/Fields';
-import { clock, shortDate } from '@app/dates';
+import { stackSx, insetSx, buttonSx } from '@app/shared/ui/layout';
+import { ErrorLine, Modal } from '@app/shared/ui/Fields';
+import { clock, shortDate } from '@app/shared/dates';
 
 export function NoticePanel({
   notices,

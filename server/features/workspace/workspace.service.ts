@@ -16,13 +16,13 @@ import {
   roomBody,
   supervisorBody,
 } from '../../../shared/contracts/workspace';
-import { personColumns } from '../../auth/session';
+import { personColumns } from '../auth/domain/session';
 import { errors } from '../../common/errors';
 import { messages } from '../../common/notifications/messages';
 import { NotificationService } from '../../common/notifications/notification.service';
 import { pool, transaction } from '../../db/connection';
-import { withRequestExpiry } from '../../meetings/requests';
-import { addStation } from '../../stations/station';
+import { withRequestExpiry } from '../meetings/domain/requests';
+import { addStation } from '../stations/domain/station';
 
 type Onboarding = z.infer<typeof onboardingBody>;
 type NoticeRead = z.infer<typeof noticeReadBody>;

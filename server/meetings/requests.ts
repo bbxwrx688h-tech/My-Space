@@ -97,13 +97,11 @@ export interface ConflictSnapshot {
   ownerSupervisorId?: number | null;
 }
 
-export async function makeBookingRequest(
+async function findApprovers(
   db: PoolClient,
   actor: Person,
-  proposal: BookingProposal,
   conflicts: ConflictSnapshot[],
-) {
-  let approvers: number[];
+): Promise<number[]> {
   // A manager has one assigned approver; a takeover needs every affected boss.
   if (actor.role === 'manager') {
     if (conflicts.length) throw new ConflictException('מנהלים יכולים לבקש רק חדר פנוי');
@@ -113,25 +111,34 @@ export async function makeBookingRequest(
     );
     if (!boss.rowCount)
       throw new BadRequestException('יש לפנות למנהל המערכת כדי לשייך לך מנהל בכיר');
-    approvers = [boss.rows[0].id];
-  } else {
-    approvers = [
-      ...new Set(
-        conflicts
-          .filter(
-            (m) =>
-              m.organizerId !== actor.id &&
-              (m.role === 'boss' || (m.role === 'manager' && m.ownerSupervisorId !== actor.id)),
-          )
-          .map((m) => m.organizerId),
-      ),
-    ];
-    if (!approvers.length) throw new BadRequestException('לא נמצאה פגישה הדורשת אישור');
-    if (
-      conflicts.some((m) => m.role !== 'manager' && m.role !== 'boss' && m.organizerId !== actor.id)
-    )
-      throw new ConflictException(errors.contactAdmin);
+    return [boss.rows[0].id];
   }
+  const approvers = [
+    ...new Set(
+      conflicts
+        .filter(
+          (m) =>
+            m.organizerId !== actor.id &&
+            (m.role === 'boss' || (m.role === 'manager' && m.ownerSupervisorId !== actor.id)),
+        )
+        .map((m) => m.organizerId),
+    ),
+  ];
+  if (!approvers.length) throw new BadRequestException('לא נמצאה פגישה הדורשת אישור');
+  if (
+    conflicts.some((m) => m.role !== 'manager' && m.role !== 'boss' && m.organizerId !== actor.id)
+  )
+    throw new ConflictException(errors.contactAdmin);
+  return approvers;
+}
+
+export async function makeBookingRequest(
+  db: PoolClient,
+  actor: Person,
+  proposal: BookingProposal,
+  conflicts: ConflictSnapshot[],
+) {
+  const approvers = await findApprovers(db, actor, conflicts);
   const earliest = proposal.slots.reduce(
     (min, slot) => (slot.start < min ? slot.start : min),
     proposal.slots[0].start,

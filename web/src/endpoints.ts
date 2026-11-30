@@ -35,7 +35,7 @@ export const endpoints = {
     options: () => api<{ employees: EmployeeOption[] }>('auth/options'),
     dev: (body: DevLoginInput) => api('auth/dev', body),
     admin: (body: AdminLoginInput) => api('auth/admin', body),
-    adfs: () => api('auth/adfs', {}),
+    adfs: (token: string) => api('auth/adfs', { token }),
     logout: () => api('auth/logout', {}),
   },
   workspace: {

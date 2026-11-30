@@ -6,13 +6,13 @@ import {
   Post,
   Req,
   Res,
-  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { adminLoginBody, devLoginBody } from '../../../shared/contracts/auth';
+import { adminLoginBody, adfsLoginBody, devLoginBody } from '../../../shared/contracts/auth';
 import { pool } from '../../db/connection';
 import { parse } from '../../common/validation/parse';
+import { adfsIdentityFromToken } from '../../auth/adfs';
 import { resolveIdentity } from '../../auth/identity';
 import { matchesPassword } from '../../auth/password';
 import { devEnabled, signIn, signOut } from '../../auth/session';
@@ -25,6 +25,11 @@ const devPeople = [
 
 @Controller('auth')
 export class AuthController {
+  // This URL is intentionally public: the browser reads it at runtime.
+  @Get('config') config() {
+    return { adfsTokenUrl: process.env.VITE_ADFS_TOKEN_URL?.trim() || null };
+  }
+
   @Get('options') options() {
     return {
       employees: devEnabled()
@@ -53,8 +58,10 @@ export class AuthController {
     }
     return signIn(rows[0].id, reply);
   }
-  @Post('adfs') adfs() {
-    throw new ServiceUnavailableException('הכניסה הארגונית טרם חוברה לשירות ההזדהות.');
+  @Post('adfs') async adfs(@Body() body: unknown, @Res({ passthrough: true }) reply: FastifyReply) {
+    const { token } = parse(adfsLoginBody, body);
+    const claims = adfsIdentityFromToken(token);
+    return signIn(await resolveIdentity('adfs', claims), reply);
   }
   @Post('logout') async logout(
     @Req() req: FastifyRequest,

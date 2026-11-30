@@ -8,6 +8,7 @@ import { Login } from '@app/pages/Login';
 import { Onboarding } from '@app/pages/Onboarding';
 import { AppShell } from './AppShell';
 import { NoticePanel } from './NoticePanel';
+import { useAdfsToken } from './useAdfsToken';
 import { useHashRoute } from './useHashRoute';
 import { useWorkspace } from './useWorkspace';
 
@@ -21,6 +22,7 @@ export function App() {
     onSaved: () => setMessage('השינויים נשמרו'),
     onUnauthorized: () => setPanel(null),
   });
+  const { token: adfsToken, error: adfsTokenError } = useAdfsToken();
 
   if (data === undefined)
     return (
@@ -44,7 +46,7 @@ export function App() {
     return (
       <>
         <ErrorLine error={error} />
-        <Login done={refresh} />
+        <Login done={refresh} token={adfsToken} tokenError={adfsTokenError} />
       </>
     );
   if (!data.me.site)

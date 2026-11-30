@@ -1,12 +1,14 @@
+import { useAuthenticatedWorkspace } from '@app/app/workspaceState';
 import { Box, Button, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { ExchangeRequest, Invitation, MeetingRequest, Workspace } from '../../../shared/model';
+import { ExchangeRequest, Invitation, MeetingRequest } from '../../../shared/model';
 import { endpoints } from '../endpoints';
 import { clock, endClock, fullDate } from '../dates';
 import { buttonSx, panelSx, rowSx, stackSx } from '../layout';
 import { ErrorLine, useAction } from '../components/Fields';
 
-export function Requests({ data, saved }: { data: Workspace; saved: () => Promise<void> }) {
+export function Requests({ saved }: { saved: () => Promise<void> }) {
+  const data = useAuthenticatedWorkspace();
   const [requests, setRequests] = useState<MeetingRequest[]>([]);
   const [exchanges, setExchanges] = useState<ExchangeRequest[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
@@ -36,27 +38,27 @@ export function Requests({ data, saved }: { data: Workspace; saved: () => Promis
 
   // App refreshes workspace data after changes and periodically while visible.
   useEffect(() => {
-    let current = true;
+    const controller = new AbortController();
     Promise.all([
       endpoints.meetings.requests(),
       endpoints.meetings.exchanges(),
       endpoints.meetings.invitations(),
     ])
       .then(([booking, exchange, invites]) => {
-        if (!current) return;
+        if (controller.signal.aborted) return;
         setRequests(booking);
         setExchanges(exchange);
         setInvitations(invites);
         setError('');
       })
       .catch((reason: Error) => {
-        if (current) setError(reason.message);
+        if (!controller.signal.aborted) setError(reason.message);
       })
       .finally(() => {
-        if (current) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
     return () => {
-      current = false;
+      controller.abort();
     };
   }, [data, revision]);
 

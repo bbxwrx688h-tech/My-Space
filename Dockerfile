@@ -4,6 +4,9 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+# Vite embeds public VITE_ values into the frontend during this build.
+ARG VITE_ADFS_TOKEN_URL
+ENV VITE_ADFS_TOKEN_URL=${VITE_ADFS_TOKEN_URL}
 RUN npm run build
 
 # Keep development and build tools out of the runtime image.

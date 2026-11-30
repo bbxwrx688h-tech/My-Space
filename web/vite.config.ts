@@ -7,6 +7,7 @@ export default defineConfig(({ mode, command }) => {
   const env = command === 'serve' ? loadEnv(mode, process.cwd(), 'PORT') : {};
   return {
     root: resolve('web'),
+    envDir: resolve('.'),
     resolve: {
       alias: {
         '@app': resolve('web/src'),

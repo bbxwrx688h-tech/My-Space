@@ -57,4 +57,5 @@ export const fieldLabels: Record<string, string> = {
   count: 'מספר הפגישות בסדרה',
   supervisorId: 'ממונה',
   personId: 'עובד/ת',
+  token: 'אסימון כניסה',
 };

@@ -126,17 +126,17 @@ export function AppShell({
       <Box component="main" sx={{ ...shellWidth, pt: '20px', pb: '44px' }}>
         <ErrorLine error={error} />
         {page === 'home' ? (
-          <Home data={data} saved={saved} />
+          <Home saved={saved} />
         ) : page === 'stations' ? (
-          <Stations key={route} data={data} saved={saved} />
+          <Stations key={route} saved={saved} />
         ) : page === 'calendar' ? (
-          <Calendar data={data} saved={saved} />
+          <Calendar saved={saved} />
         ) : page === 'requests' ? (
-          <Requests key={route} data={data} saved={saved} />
+          <Requests key={route} saved={saved} />
         ) : data.me.role === 'admin' ? (
           <Users />
         ) : (
-          <Home data={data} saved={saved} />
+          <Home saved={saved} />
         )}
       </Box>
     </>

@@ -1,15 +1,17 @@
+import { useAuthenticatedWorkspace } from '@app/app/workspaceState';
 import { Box, Button, ButtonBase, NativeSelect, Typography } from '@mui/material';
 import { rowSx, panelSx, filterBarSx, pageHeadingSx, buttonSx, selectSx } from '../layout';
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { Meeting, Workspace } from '../../../shared/model';
+import { Meeting } from '../../../shared/model';
 import { endpoints } from '../endpoints';
 import { clock, endClock, fullDate, local, now, shortDate, sunday } from '../dates';
 import { ErrorLine, Field } from '../components/Fields';
 import { MeetingDialog } from '@app/features/meetings/MeetingDialog';
 import { RoomDialog } from '@app/features/meetings/RoomDialog';
 
-export function Calendar({ data, saved }: { data: Workspace; saved: () => Promise<void> }) {
+export function Calendar({ saved }: { saved: () => Promise<void> }) {
+  const data = useAuthenticatedWorkspace();
   const [start, setStart] = useState(() => sunday().toISODate()!);
   const [roomId, setRoom] = useState(
     data.rooms.find((r) => r.site === data.me.site)?.id || data.rooms[0].id,
@@ -19,20 +21,20 @@ export function Calendar({ data, saved }: { data: Workspace; saved: () => Promis
   const [roomDialogOpen, setRoomDialogOpen] = useState(false);
   const [dialog, setDialog] = useState<{ date?: string; meeting?: Meeting } | null>(null);
   useEffect(() => {
-    let current = true;
+    const controller = new AbortController();
     endpoints.meetings
       .list(roomId, start)
       .then((list) => {
-        if (current) {
+        if (!controller.signal.aborted) {
           setMeetings(list);
           setError('');
         }
       })
       .catch((e) => {
-        if (current) setError(e.message);
+        if (!controller.signal.aborted) setError(e.message);
       });
     return () => {
-      current = false;
+      controller.abort();
     };
   }, [start, roomId, data]);
   const first = local(start);

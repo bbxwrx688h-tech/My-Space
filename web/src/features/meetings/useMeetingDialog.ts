@@ -84,25 +84,25 @@ export function useMeetingDialog({
   const canEdit = changeable && data.me.role !== 'user';
   useEffect(() => {
     if (!meeting || meeting.pending) return;
-    let current = true;
+    const controller = new AbortController();
     endpoints.meetings
       .attendees(meeting.id)
       .then((list) => {
-        if (current) {
+        if (!controller.signal.aborted) {
           setAttendees(list);
           setInvitees(list);
         }
       })
       .catch((error: Error) => {
-        if (current && !(error instanceof ApiError && error.status === 403)) {
+        if (!controller.signal.aborted && !(error instanceof ApiError && error.status === 403)) {
           setAttendeesLoadFailed(true);
         }
       })
       .finally(() => {
-        if (current) setAttendeesLoaded(true);
+        if (!controller.signal.aborted) setAttendeesLoaded(true);
       });
     return () => {
-      current = false;
+      controller.abort();
     };
   }, [meeting?.id]);
   useEffect(() => {

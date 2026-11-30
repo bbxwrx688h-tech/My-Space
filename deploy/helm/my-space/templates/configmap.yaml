@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "my-space.name" . }}
+  labels:
+    {{- include "my-space.labels" . | nindent 4 }}
+data:
+  NODE_ENV: "production"
+  HOST: "0.0.0.0"
+  PORT: {{ .Values.service.port | quote }}
+  DEV_LOGIN: "false"
+  ADMIN_USERNAME: {{ .Values.config.adminUsername | quote }}
+  VITE_ADFS_TOKEN_URL: {{ .Values.config.adfsTokenUrl | quote }}
+  CALENDAR_MAIL_API_URL: {{ .Values.config.calendarMailApiUrl | quote }}
+  CALENDAR_MAIL_FROM: {{ .Values.config.calendarMailFrom | quote }}

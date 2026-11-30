@@ -159,12 +159,21 @@ test('admin manages roles and a boss requests approval to take another boss meet
   await expect(page.getByLabel(/תפקיד תמר ברק/)).toBeEnabled();
   await page.getByLabel('חיפוש לפי שם או כתובת דוא״ל').fill('נועה');
   await page.getByLabel(/תפקיד נועה לוי/).selectOption('manager');
-  await page.getByLabel(/ממונה נועה לוי/).selectOption({ label: 'אורי כהן · uri@example.test' });
-  await expect(page.getByLabel(/ממונה נועה לוי/)).toHaveValue(
-    String((await (await a.request.get('/api/workspace')).json()).me.id),
-  );
-  await page.getByLabel('שם חדר הישיבות').fill('חדר בדיקת מנהל');
+  const supervisor = page.getByLabel('חיפוש ממונה');
+  await expect(supervisor).toBeVisible();
+  await supervisor.fill('אורי כהן');
+  await page.getByRole('option', { name: 'אורי כהן · uri@example.test' }).click();
+  await expect(supervisor).toHaveValue('אורי כהן · uri@example.test');
+  const uriId = (await (await a.request.get('/api/workspace')).json()).me.id;
+  const users = await (await page.request.get('/api/admin/users')).json();
+  const noaUser = users.find((u: { upn: string }) => u.upn === 'noa@example.test');
+  expect(noaUser?.supervisorId).toBe(uriId);
+  await page.getByRole('link', { name: 'חדר ישיבות', exact: true }).click();
   await page.getByRole('button', { name: 'הוספת חדר ישיבות' }).click();
+  const roomDialog = page.getByRole('dialog', { name: 'הוספת חדר ישיבות' });
+  await roomDialog.getByLabel('שם חדר הישיבות').fill('חדר בדיקת מנהל');
+  await roomDialog.getByRole('button', { name: 'הוספת חדר ישיבות' }).click();
+  await expect(roomDialog).toHaveCount(0);
   await expect(page.getByText('השינויים נשמרו')).toBeVisible();
   const workspace = await (await page.request.get('/api/workspace')).json();
   expect(
@@ -271,11 +280,24 @@ test('the home offer action continues to publishing after registering a first st
   await page.getByLabel('שם משתמש').fill('admin');
   await page.getByLabel('סיסמה').fill('local-test-password');
   await page.getByRole('button', { name: 'כניסה', exact: true }).click();
-  await page.getByRole('button', { name: 'פרסום הצעה לעמדה שלי' }).click();
+  const onboarding = page.getByLabel('אני מחפש/ת עמדה');
+  if (await onboarding.isVisible()) {
+    await onboarding.check();
+    await page.getByRole('button', { name: 'המשך לסביבת העבודה' }).click();
+  }
+  await page.getByRole('link', { name: 'עמדות עבודה', exact: true }).click();
+  await page.getByRole('button', { name: 'הוספת עמדה' }).click();
   const registration = page.getByRole('dialog', { name: 'הוספת עמדה' });
+  await registration.getByLabel('אתר העמדה').selectOption('MID');
   await registration.getByLabel('מספר חדר').fill('101');
+  await registration.getByLabel('מערכת הפעלה').selectOption('Linux');
   await registration.getByLabel('תיאור העמדה').fill('עמדת בדיקה');
   await registration.getByRole('button', { name: 'הוספת עמדה' }).click();
+  await expect(registration).toHaveCount(0);
+  await page.getByRole('link', { name: 'בית', exact: true }).click();
+  const offerButton = page.getByRole('button', { name: 'פרסום הצעה לעמדה שלי' });
+  await expect(offerButton).toBeEnabled();
+  await offerButton.click();
   const publish = page.getByRole('dialog', { name: 'פרסום הצעה' });
   await expect(publish).toBeVisible();
   await expect(publish.getByLabel('העמדה שלי')).toContainText('עמדת בדיקה');

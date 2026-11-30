@@ -32,22 +32,22 @@ export function Users() {
   const action = useAction();
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     setLoading(true);
     setError('');
     endpoints.users
       .list()
       .then((result) => {
-        if (active) setUsers(result);
+        if (!controller.signal.aborted) setUsers(result);
       })
       .catch((reason: Error) => {
-        if (active) setError(reason.message);
+        if (!controller.signal.aborted) setError(reason.message);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [revision]);
 

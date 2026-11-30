@@ -12,6 +12,31 @@ const nextSunday = DateTime.now()
   .startOf('week')
   .plus({ days: 6 });
 const day = nextSunday.toISODate();
+const adfsToken = (() => {
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  return [
+    part({ alg: 'HS256', typ: 'JWT' }),
+    part({
+      DisplayName: 'Display Name Must Be Ignored',
+      GivenName: 'יעל',
+      Surname: 'רבין',
+      UPN: 'adfs@example.test',
+      appid: '11111111-1111-1111-1111-111111111111',
+      apptype: 'confidential',
+      aud: 'my-space',
+      auth_time: '1764000000',
+      authmethod: 'forms',
+      exp: 4102444800,
+      iat: 1764000000,
+      iss: 'https://adfs.example.test/adfs/services/trust',
+      nbf: 1764000000,
+      sAMAccountName: 'adfs',
+      scp: 'openid profile email',
+      ver: '1.0',
+    }),
+    part({ mock: true }),
+  ].join('.');
+})();
 async function request(person, method, path, body, status = method === 'GET' ? 200 : 201) {
   const res = await app.inject({
     method,
@@ -81,7 +106,12 @@ after(async () => {
 test('login, isolated AD FS adapter, manual roles, and onboarding with or without a workstation', async () => {
   await request(null, 'GET', 'workspace', undefined, 401);
   await request(null, 'POST', 'auth/admin', { username: 'admin', password: 'incorrect' }, 401);
-  await request(null, 'POST', 'auth/adfs', {}, 503);
+  await request(null, 'POST', 'auth/adfs', { token: 'not-a-jwt' }, 401);
+  const adfs = await login('adfs', { token: adfsToken });
+  const adfsWorkspace = await workspace(adfs);
+  assert.equal(adfs.id, adfsWorkspace.me.id);
+  assert.equal(adfsWorkspace.me.name, 'יעל');
+  assert.equal(adfsWorkspace.me.surname, 'רבין');
   await request(noa, 'GET', 'admin/users', undefined, 403);
   await request(noa, 'POST', 'admin/role', { personId: noa.id, role: 'boss' }, 403);
   await request(admin, 'POST', 'admin/role', { personId: admin.id, role: 'boss' }, 404);
@@ -1260,4 +1290,19 @@ test('stale administrator sessions cannot change roles or hierarchy after demoti
     status: 403,
   });
   assert.equal((await workspace(uri)).me.role, 'user');
+});
+
+test('public auth configuration is read from the running process', async () => {
+  const previous = process.env.VITE_ADFS_TOKEN_URL;
+  try {
+    process.env.VITE_ADFS_TOKEN_URL = 'https://identity.example.test/token';
+    assert.deepEqual(await request(null, 'GET', 'auth/config'), {
+      adfsTokenUrl: 'https://identity.example.test/token',
+    });
+    delete process.env.VITE_ADFS_TOKEN_URL;
+    assert.deepEqual(await request(null, 'GET', 'auth/config'), { adfsTokenUrl: null });
+  } finally {
+    if (previous === undefined) delete process.env.VITE_ADFS_TOKEN_URL;
+    else process.env.VITE_ADFS_TOKEN_URL = previous;
+  }
 });

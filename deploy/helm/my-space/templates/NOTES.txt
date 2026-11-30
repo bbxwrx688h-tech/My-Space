@@ -1,0 +1,10 @@
+My-Space is served through a single OpenShift Route.
+
+Find its hostname:
+  oc get route {{ include "my-space.name" . }} -n {{ .Release.Namespace }}
+
+Check rollout and logs:
+  oc rollout status deployment/{{ include "my-space.name" . }} -n {{ .Release.Namespace }}
+  oc logs deployment/{{ include "my-space.name" . }} -n {{ .Release.Namespace }}
+
+AD FS and calendar email are placeholders; neither is operational yet.

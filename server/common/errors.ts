@@ -7,4 +7,6 @@ export const errors = {
   roomHeld: 'החדר שמור לבקשה הממתינה לאישור',
   contactAdmin: 'יש לפנות למנהל המערכת בנוגע לפגישה זו',
   inviteeNotFound: 'אחד המוזמנים לא נמצא במערכת',
+  adfsTokenInvalid: 'האסימון הארגוני אינו תקין',
+  adfsTokenExpired: 'האסימון הארגוני פג',
 } as const;

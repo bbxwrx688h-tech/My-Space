@@ -13,6 +13,7 @@ import { rowSx, fieldSx, fieldLabelSx, controlSx, buttonSx } from '../layout';
 import { ReactNode, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { local, now, shortDate } from '../dates';
+import { errorMessage } from '@app/errors';
 
 export function Brand() {
   return (
@@ -123,7 +124,7 @@ export function useAction() {
     try {
       await fn();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

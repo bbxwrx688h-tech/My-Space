@@ -21,7 +21,7 @@ export function InviteePicker({
       setLoading(false);
       return;
     }
-    let current = true;
+    const controller = new AbortController();
     setResults([]);
     setLoading(true);
     // Ignore stale responses when a newer search has already been typed.
@@ -29,20 +29,20 @@ export function InviteePicker({
       endpoints.people
         .search(search.trim())
         .then((people) => {
-          if (current) {
+          if (!controller.signal.aborted) {
             setResults(people);
             setError('');
           }
         })
         .catch((reason: Error) => {
-          if (current) setError(reason.message);
+          if (!controller.signal.aborted) setError(reason.message);
         })
         .finally(() => {
-          if (current) setLoading(false);
+          if (!controller.signal.aborted) setLoading(false);
         });
     }, 250);
     return () => {
-      current = false;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [search]);

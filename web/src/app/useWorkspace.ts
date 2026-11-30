@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Workspace } from '@shared/model';
+import { useAtom } from 'jotai';
+import { workspaceAtom } from './workspaceState';
+import { errorMessage } from '@app/errors';
 import { ApiError } from '@app/api';
 import { endpoints } from '@app/endpoints';
 
@@ -10,7 +12,7 @@ export function useWorkspace({
   onSaved: () => void;
   onUnauthorized: () => void;
 }) {
-  const [data, setData] = useState<Workspace | null | undefined>(undefined);
+  const [data, setData] = useAtom(workspaceAtom);
   const [error, setError] = useState('');
   const sequence = useRef(0);
   // Keep refresh stable while letting it reach the current UI callbacks.
@@ -32,7 +34,7 @@ export function useWorkspace({
         setData(null);
         callbacks.current.onUnauthorized();
         setError('');
-      } else setError((e as Error).message);
+      } else setError(errorMessage(e));
     }
   }, []);
 

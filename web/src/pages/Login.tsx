@@ -13,7 +13,15 @@ import { KeyRound, LogIn } from 'lucide-react';
 import { endpoints } from '../endpoints';
 import { Brand, ErrorLine, Field, useAction } from '../components/Fields';
 
-export function Login({ done }: { done: () => Promise<void> }) {
+export function Login({
+  done,
+  token,
+  tokenError,
+}: {
+  done: () => Promise<void>;
+  token: string;
+  tokenError: string;
+}) {
   const [employees, setEmployees] = useState<{ upn: string; label: string }[]>([]);
   const [mode, setMode] = useState<'main' | 'dev' | 'admin'>('main');
   const [loadError, setLoadError] = useState('');
@@ -34,17 +42,17 @@ export function Login({ done }: { done: () => Promise<void> }) {
         <Typography variant="body1" sx={{ color: 'text.secondary', mb: '25px' }}>
           הזמנת עמדות עבודה וחדרי ישיבות לעובדי הארגון.
         </Typography>
-        <ErrorLine error={action.error || loadError} />
+        <ErrorLine error={action.error || loadError || tokenError} />
         {mode === 'main' ? (
           <Box sx={{ ...stackSx, mt: '20px' }}>
             <Button
               sx={buttonSx}
               variant="contained"
               startIcon={<LogIn />}
-              disabled={action.busy}
+              disabled={action.busy || !token}
               onClick={() =>
                 action.run(async () => {
-                  await endpoints.auth.adfs();
+                  await endpoints.auth.adfs(token);
                   await done();
                 })
               }

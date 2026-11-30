@@ -1,3 +1,4 @@
+import { useAuthenticatedWorkspace } from '@app/app/workspaceState';
 import { Box, Button, Typography } from '@mui/material';
 import {
   stackSx,
@@ -10,13 +11,13 @@ import {
 } from '../layout';
 import { useEffect, useState } from 'react';
 import { Monitor, Plus } from 'lucide-react';
-import { Workspace } from '../../../shared/model';
 import { DateField, ErrorLine } from '../components/Fields';
 import { SiteSelect } from '../components/StationFields';
 import { DaysDialog, offerRange, PublishDialog } from '../components/StationDialogs';
 import { now } from '../dates';
 
-export function Stations({ data, saved }: { data: Workspace; saved: () => Promise<void> }) {
+export function Stations({ saved }: { saved: () => Promise<void> }) {
+  const data = useAuthenticatedWorkspace();
   const [site, setSite] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');

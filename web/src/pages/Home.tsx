@@ -1,3 +1,4 @@
+import { useAuthenticatedWorkspace } from '@app/app/workspaceState';
 import {
   Box,
   Button,
@@ -14,7 +15,7 @@ import {
 import { rowSx, pairSx, panelSx, subtitleSx, buttonSx } from '../layout';
 import { ReactNode, useState } from 'react';
 import { CalendarDays, ChevronLeft, FileText, Monitor } from 'lucide-react';
-import { Meeting, Workspace } from '../../../shared/model';
+import { Meeting } from '../../../shared/model';
 import { clock, endClock, fullDate, now } from '../dates';
 import { DaysDialog, offerRange, PublishDialog } from '../components/StationDialogs';
 import { MeetingDialog } from '@app/features/meetings/MeetingDialog';
@@ -101,7 +102,8 @@ function Activity({
     </Box>
   );
 }
-export function Home({ data, saved }: { data: Workspace; saved: () => Promise<void> }) {
+export function Home({ saved }: { saved: () => Promise<void> }) {
+  const data = useAuthenticatedWorkspace();
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [activity, setActivity] = useState(0);
   const [stationDialog, setStationDialog] = useState(false);

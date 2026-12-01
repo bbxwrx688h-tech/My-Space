@@ -92,8 +92,10 @@ export function App() {
           error={action.error}
           close={() => setPanel(null)}
           onMarkRead={() => {
+            const latestNotice = data.notices[0];
+            if (!latestNotice) return;
             void action.run(async () => {
-              await endpoints.workspace.markNoticesRead(data.notices[0].id);
+              await endpoints.workspace.markNoticesRead(latestNotice.id);
               await refresh();
             });
           }}

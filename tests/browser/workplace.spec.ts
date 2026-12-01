@@ -520,3 +520,27 @@ test('meeting owners approve a swap and then a release through the requests page
   expect(list.some((meeting: { id: number }) => meeting.id === first.id)).toBeTruthy();
   await Promise.all([admin.close(), firstOwner.close(), secondOwner.close()]);
 });
+
+test('invalid workspace responses show a recoverable error', async ({ page }) => {
+  await page.route('**/api/workspace', (route) => route.fulfill({ json: { me: null } }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await expect(page.getByText('התקבלה תשובה לא תקינה מהשרת. יש לנסות שוב.')).toBeVisible();
+  await page.getByRole('button', { name: 'ניסיון חוזר' }).click();
+  await expect(page.getByRole('button', { name: 'כניסת פיתוח' })).toBeVisible();
+});
+
+test('calendar handles a workspace without meeting rooms', async ({ page }) => {
+  await post(page.context(), 'auth/dev', { upn: 'noa@example.test' });
+  await page.route('**/api/workspace', async (route) => {
+    const response = await route.fetch();
+    const workspace = await response.json();
+    await route.fulfill({
+      response,
+      json: { ...workspace, me: { ...workspace.me, site: 'MID' }, rooms: [] },
+    });
+  });
+  await page.goto('/#calendar');
+  await expect(page.getByText('אין חדרי ישיבות זמינים כרגע.')).toBeVisible();
+});

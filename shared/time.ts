@@ -36,18 +36,15 @@ export const sunday = () =>
 // offers a future slot. Friday and Saturday roll forward to Sunday.
 export function nextMeetingSlot(selectedDate?: string) {
   const current = now();
-  let day = selectedDate && selectedDate > current.toISODate()! ? local(selectedDate) : current;
-  let minutes = day.hasSame(current, 'day')
+  const selectedDay =
+    selectedDate && selectedDate > current.toISODate()! ? local(selectedDate) : current;
+  const roundedMinutes = selectedDay.hasSame(current, 'day')
     ? (Math.floor((current.hour * 60 + current.minute) / slotStepMinutes) + 1) * slotStepMinutes
     : 9 * 60;
-  if (minutes >= 1440) {
-    day = day.plus({ days: 1 });
-    minutes = 9 * 60;
-  }
-  while (weekendWeekdays.some((weekday) => weekday === day.weekday)) {
-    day = day.plus({ days: 1 });
-    minutes = 9 * 60;
-  }
+  const rolledDay = roundedMinutes >= 1440 ? selectedDay.plus({ days: 1 }) : selectedDay;
+  const weekendOffset = rolledDay.weekday === 5 ? 2 : rolledDay.weekday === 6 ? 1 : 0;
+  const day = rolledDay.plus({ days: weekendOffset });
+  const minutes = roundedMinutes >= 1440 || weekendOffset ? 9 * 60 : roundedMinutes;
   return {
     date: day.toISODate()!,
     from: minutesToClock(minutes),

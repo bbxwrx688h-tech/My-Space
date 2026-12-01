@@ -1,4 +1,5 @@
 import { api } from './api';
+import { workspaceSchema } from './responseSchemas';
 import type { AdminLoginInput, DevLoginInput } from '@shared/contracts/auth';
 import type { StationFieldsInput } from '@shared/contracts/common';
 import type {
@@ -39,7 +40,7 @@ export const endpoints = {
     logout: () => api('auth/logout', {}),
   },
   workspace: {
-    get: () => api<Workspace>('workspace'),
+    get: () => api<Workspace>('workspace', undefined, workspaceSchema),
     onboard: (body: OnboardingInput) => api('onboarding', body),
     markNoticesRead: (through: number) => api('notices/read', { through }),
   },

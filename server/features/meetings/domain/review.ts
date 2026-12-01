@@ -1,12 +1,13 @@
 import { ConflictException } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Meeting, Person, Review } from '../../../../shared/model';
+import type { MeetingCommandInput } from '../../../../shared/contracts/meeting';
 
 /** Sign the exact proposed action and conflict versions. Re-reading the room
  * under lock before checking the signature prevents stale decisions. */
 export function requireReview(
   actor: Person,
-  command: unknown,
+  command: MeetingCommandInput,
   affected: Meeting[],
   token?: string,
 ) {
@@ -26,19 +27,16 @@ export function requireReview(
       .digest('hex');
   const now = Date.now();
   const [stamp, signature] = (token || '').split('.');
-  let issued = now;
-  if (stamp && /^[a-f0-9]{64}$/.test(signature || '')) {
-    const timestamp = Number(stamp);
-    const age = now - timestamp;
-    if (
-      age >= 0 &&
-      age < 300_000 &&
-      timingSafeEqual(Buffer.from(signature), Buffer.from(sign(timestamp)))
-    ) {
-      if (age >= delay * 1000) return;
-      issued = timestamp;
-    }
-  }
+  const timestamp = Number(stamp);
+  const age = now - timestamp;
+  const validToken =
+    Boolean(stamp) &&
+    /^[a-f0-9]{64}$/.test(signature || '') &&
+    age >= 0 &&
+    age < 300_000 &&
+    timingSafeEqual(Buffer.from(signature), Buffer.from(sign(timestamp)));
+  if (validToken && age >= delay * 1000) return;
+  const issued = validToken ? timestamp : now;
   const review: Review = {
     message: 'יש לאשר את השינוי בפגישות הבאות',
     affected,

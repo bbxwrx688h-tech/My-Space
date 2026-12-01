@@ -16,7 +16,7 @@
     "build": "npm run compile:server && tsc -p web && vite build --config web/vite.config.ts",
     "start": "node --env-file-if-exists=.env dist/server/main.js",
     "migrate": "npm run compile:server && node --env-file-if-exists=.env dist/server/db/migrate.js",
-    "test": "npm run compile:server && node --test tests/api.test.cjs tests/calendar-mail.test.cjs",
+    "test": "npm run compile:server && node --test tests/api.test.cjs tests/calendar-mail.test.cjs tests/time.test.cjs",
     "preview:calendar-mail": "npm run compile:server && node --env-file-if-exists=.env dist/server/common/calendar-mail/preview.js",
     "test:e2e": "playwright test",
     "format": "prettier --write server web shared tests playwright.config.ts eslint.config.mjs",

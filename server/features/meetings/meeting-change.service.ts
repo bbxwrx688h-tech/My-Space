@@ -47,13 +47,15 @@ export class MeetingChangeService {
         // Legacy direct creation must not bypass the new approval requirements.
         if (change.action === 'create' && actor.role === 'user')
           throw new ForbiddenException('נדרש אישור להזמנת חדר הישיבות');
-        let original: Meeting | undefined;
+        const original =
+          change.action === 'create'
+            ? undefined
+            : (
+                await db.query<Meeting>(meetingSelect + ' WHERE m.id=$1 FOR SHARE OF p', [
+                  change.meetingId,
+                ])
+              ).rows[0];
         if (change.action !== 'create') {
-          original = (
-            await db.query<Meeting>(meetingSelect + ' WHERE m.id=$1 FOR SHARE OF p', [
-              change.meetingId,
-            ])
-          ).rows[0];
           if (!original) throw new NotFoundException('הפגישה אינה קיימת');
           if (change.action === 'cancel' && original.roomId !== change.roomId)
             throw new ConflictException('חדר הפגישה השתנה. יש לפתוח אותה מחדש.');
@@ -82,75 +84,90 @@ export class MeetingChangeService {
           change.action === 'cancel'
             ? null
             : interval(change, ownerRole, undefined, original?.start);
-        let targets = original ? [original] : [];
-        let slots: Array<{
+        if (
+          change.action === 'edit' &&
+          change.scope === 'following' &&
+          (!original?.seriesId || (actor.role !== 'boss' && actor.role !== 'admin'))
+        )
+          throw new ForbiddenException('אין הרשאה לערוך את הפגישות הבאות בסדרה');
+        const targets =
+          change.action === 'edit' && change.scope === 'following' && original
+            ? (
+                await db.query<Meeting>(
+                  meetingSelect +
+                    ' WHERE m.series_id=$1 AND m.starts>=$2 ORDER BY m.starts FOR SHARE OF p',
+                  [original.seriesId, original.start],
+                )
+              ).rows
+            : original
+              ? [original]
+              : [];
+        const slots: Array<{
           start: string;
           end: string;
           targetMeetingId?: number;
           targetVersion?: number;
           targetOrganizerId?: number;
-        }> = [];
-        if (times) slots.push({ start: times[0], end: times[1] });
-        if (change.action === 'edit' && change.scope === 'following') {
-          if (!original?.seriesId || (actor.role !== 'boss' && actor.role !== 'admin'))
-            throw new ForbiddenException('אין הרשאה לערוך את הפגישות הבאות בסדרה');
-          targets = (
-            await db.query<Meeting>(
-              meetingSelect +
-                ' WHERE m.series_id=$1 AND m.starts>=$2 ORDER BY m.starts FOR SHARE OF p',
-              [original.seriesId, original.start],
-            )
-          ).rows;
-          // Shift civil dates while keeping the selected Jerusalem wall time.
-          const originalDay = DateTime.fromJSDate(new Date(original.start), { zone }).toISODate()!;
-          const shift = DateTime.fromISO(change.date, { zone: 'UTC' }).diff(
-            DateTime.fromISO(originalDay, { zone: 'UTC' }),
-            'days',
-          ).days;
-          slots = targets.map((targetMeeting) => {
-            const occurrenceDay = DateTime.fromJSDate(new Date(targetMeeting.start), { zone })
-              .plus({ days: shift })
-              .toISODate()!;
-            const occurrence = interval(
-              { ...change, date: occurrenceDay },
-              ownerRole,
-              undefined,
-              targetMeeting.start,
-            );
-            return {
-              start: occurrence[0],
-              end: occurrence[1],
-              targetMeetingId: targetMeeting.id,
-              targetVersion: targetMeeting.version,
-              targetOrganizerId: targetMeeting.organizerId,
-            };
-          });
-        }
+        }> =
+          change.action === 'edit' && change.scope === 'following' && original
+            ? targets.map((targetMeeting) => {
+                // Shift civil dates while keeping the selected Jerusalem wall time.
+                const originalDay = DateTime.fromJSDate(new Date(original.start), {
+                  zone,
+                }).toISODate()!;
+                const shift = DateTime.fromISO(change.date, { zone: 'UTC' }).diff(
+                  DateTime.fromISO(originalDay, { zone: 'UTC' }),
+                  'days',
+                ).days;
+                const occurrenceDay = DateTime.fromJSDate(new Date(targetMeeting.start), { zone })
+                  .plus({ days: shift })
+                  .toISODate()!;
+                const occurrence = interval(
+                  { ...change, date: occurrenceDay },
+                  ownerRole,
+                  undefined,
+                  targetMeeting.start,
+                );
+                return {
+                  start: occurrence[0],
+                  end: occurrence[1],
+                  targetMeetingId: targetMeeting.id,
+                  targetVersion: targetMeeting.version,
+                  targetOrganizerId: targetMeeting.organizerId,
+                };
+              })
+            : times
+              ? [{ start: times[0], end: times[1] }]
+              : [];
         if (change.action === 'create' && change.recurrence) {
           if (actor.role !== 'boss' && actor.role !== 'admin')
             throw new ForbiddenException('רק מנהל בכיר או מנהל מערכת יכולים ליצור פגישות חוזרות');
           const rule = change.recurrence;
-          let day = DateTime.fromISO(change.date, { zone });
+          const firstDay = DateTime.fromISO(change.date, { zone });
           if (rule.endDate && rule.endDate < change.date)
             throw new BadRequestException('תאריך סיום הסדרה קודם לפגישה הראשונה');
           const remainingDays = Math.floor(
-            DateTime.fromISO('9999-12-31', { zone }).diff(day, 'days').days,
+            DateTime.fromISO('9999-12-31', { zone }).diff(firstDay, 'days').days,
           );
           if (
             rule.count &&
             rule.count > Math.floor(remainingDays / (rule.frequency === 'weekly' ? 7 : 1)) + 1
           )
             throw new BadRequestException('מספר הפגישות חורג מטווח התאריכים הנתמך');
-          while (true) {
+          const pendingDays = [firstDay];
+          while (pendingDays.length) {
+            const currentDay = pendingDays.pop()!;
             if (rule.count !== undefined && slots.length >= rule.count) break;
-            if (rule.endDate && day.toISODate()! >= rule.endDate) break;
-            day = day.plus({ days: rule.frequency === 'weekly' ? 7 : 1 });
-            if (day.year > 9999)
+            if (rule.endDate && currentDay.toISODate()! >= rule.endDate) break;
+            const nextDay = currentDay.plus({ days: rule.frequency === 'weekly' ? 7 : 1 });
+            if (nextDay.year > 9999)
               throw new BadRequestException('סדרת הפגישות חורגת מטווח התאריכים הנתמך');
+            if (rule.endDate && nextDay.toISODate()! > rule.endDate) break;
+            pendingDays.push(nextDay);
             // Daily series use office working days; Friday and Saturday are closed.
-            if (rule.frequency === 'daily' && (day.weekday === 5 || day.weekday === 6)) continue;
-            if (rule.endDate && day.toISODate()! > rule.endDate) break;
-            const occurrence = interval({ ...change, date: day.toISODate()! }, actor.role);
+            if (rule.frequency === 'daily' && (nextDay.weekday === 5 || nextDay.weekday === 6))
+              continue;
+            const occurrence = interval({ ...change, date: nextDay.toISODate()! }, actor.role);
             slots.push({ start: occurrence[0], end: occurrence[1] });
           }
         }

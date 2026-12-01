@@ -26,6 +26,18 @@ export default tseslint.config(
     },
   },
   {
+    files: ['server/**/*.ts', 'shared/**/*.ts', 'web/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "VariableDeclaration[kind='let']",
+          message: 'Use const and structure code without reassignment.',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.{cjs,js,mjs}'],
     languageOptions: {
       ecmaVersion: 2022,

@@ -36,6 +36,7 @@ export const adfsTokenClaims = z.object({
   ver: z.string(),
 });
 
+export type IdentityClaims = z.input<typeof identityClaims>;
 export type DevLoginInput = z.infer<typeof devLoginBody>;
 export type AdminLoginInput = z.infer<typeof adminLoginBody>;
 export type AdfsLoginInput = z.infer<typeof adfsLoginBody>;

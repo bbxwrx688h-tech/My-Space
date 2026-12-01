@@ -2,6 +2,7 @@ import { useAuthenticatedWorkspace } from '@app/app/hooks/useAuthenticatedWorksp
 import { Box, Button, ButtonBase, NativeSelect, Typography } from '@mui/material';
 import {
   rowSx,
+  stackSx,
   panelSx,
   filterBarSx,
   pageHeadingSx,
@@ -20,14 +21,18 @@ import { RoomDialog } from '@app/features/meetings/RoomDialog';
 export function Calendar({ saved }: { saved: () => Promise<void> }) {
   const data = useAuthenticatedWorkspace();
   const [start, setStart] = useState(() => sunday().toISODate()!);
-  const [roomId, setRoom] = useState(
-    data.rooms.find((r) => r.site === data.me.site)?.id || data.rooms[0].id,
-  );
+  const [selectedRoomId, setRoom] = useState<number | null>(null);
+  const roomId =
+    data.rooms.find((room) => room.id === selectedRoomId)?.id ??
+    data.rooms.find((room) => room.site === data.me.site)?.id ??
+    data.rooms[0]?.id ??
+    null;
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [error, setError] = useState('');
   const [roomDialogOpen, setRoomDialogOpen] = useState(false);
   const [dialog, setDialog] = useState<{ date?: string; meeting?: Meeting } | null>(null);
   useEffect(() => {
+    if (roomId === null) return;
     const controller = new AbortController();
     endpoints.meetings
       .list(roomId, start)
@@ -44,6 +49,22 @@ export function Calendar({ saved }: { saved: () => Promise<void> }) {
       controller.abort();
     };
   }, [start, roomId, data]);
+  if (roomId === null) {
+    return (
+      <Box sx={stackSx}>
+        <Typography variant="h1">חדר ישיבות</Typography>
+        <Typography sx={panelSx}>אין חדרי ישיבות זמינים כרגע.</Typography>
+        {data.me.role === 'admin' && (
+          <Button sx={buttonSx} variant="outlined" onClick={() => setRoomDialogOpen(true)}>
+            הוספת חדר ישיבות
+          </Button>
+        )}
+        {roomDialogOpen && data.me.role === 'admin' && (
+          <RoomDialog site={data.me.site} close={() => setRoomDialogOpen(false)} saved={saved} />
+        )}
+      </Box>
+    );
+  }
   const first = local(start);
   // Managers can request dates within two weeks; bosses and admins have no limit.
   const lastAllowed =
